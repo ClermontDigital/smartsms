@@ -1,6 +1,6 @@
 """Fixtures for SmartSMS tests."""
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.smartsms.const import (
     CONF_API_PASSWORD,
@@ -11,12 +11,6 @@ from custom_components.smartsms.const import (
 )
 
 WEBHOOK_ID = "test-webhook-id"
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    """Load custom_components/ in every test."""
-    yield
 
 
 @pytest.fixture

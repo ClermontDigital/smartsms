@@ -7,7 +7,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     async_capture_events,
     async_fire_time_changed,
 )
@@ -383,7 +383,7 @@ async def test_options_url_is_the_cloudhook_with_ha_cloud(hass, loaded):
 
 
 async def test_diagnostics_options_only_sender_is_not_a_difference(hass):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.smartsms.diagnostics import async_get_config_entry_diagnostics
     entry = MockConfigEntry(domain=DOMAIN, title="SmartSMS",
                             data={"name": "SmartSMS", "api_username": "u", "api_password": "p", "webhook_id": "w"},
