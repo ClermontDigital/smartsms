@@ -1,8 +1,5 @@
 {
   "name": "SmartSMS",
   "hacs": "1.6.0",
-  "domains": [
-    "smartsms"
-  ],
   "homeassistant": "2024.6.0"
 }
