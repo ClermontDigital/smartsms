@@ -2,14 +2,14 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![HACS Badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/custom-components/hacs)
-[![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](https://github.com/ClermontDigital/smartsms)
+[![Version](https://img.shields.io/badge/version-1.1.1-green.svg)](https://github.com/ClermontDigital/smartsms)
 
 Two-way SMS integration for Home Assistant using [Mobile Message API](https://mobilemessage.com.au/). Receive SMS via real-time webhooks and send SMS using the API.
 
 ## Features
 
 - 📱 **Receive SMS** - Real-time webhooks via Home Assistant Cloud
-- 📤 **Send SMS** - `smartsms.send_sms` action; raises an error if Mobile Message doesn't accept the message, and can return the message ID and cost
+- 📤 **Send SMS** - `smartsms.send_sms` action; raises an error if Mobile Message doesn't accept the message, and can return the message ID and cost (administrators and automations only)
 - 💬 **Messages card** - Conversations in and out, reply or start a new message, name your contacts (admins only)
 - 🔧 **Entities** - Last message, sender, count, and new message sensors (kept across restarts)
 - 🎯 **Filtering** - Allow/block lists of senders and keyword matching, set under **Configure**
@@ -66,6 +66,12 @@ height: 600px  # optional; a panel view gets the whole screen
 - `smartsms_message_sent` — every SMS Mobile Message accepted; data: `body`, `to`, `sender`, `message_id`, `cost`
 
 Message text is passed through as received, line breaks included (complete HTML entities such as `&amp;` are decoded); entity states are the one-line form.
+
+### New in 1.1.1
+- **Only Home Assistant administrators can send SMS.** Before, any signed-in user could call `smartsms.send_sms`
+  and spend credits, even though the card and the history were already admin-only. Automations are not affected:
+  a call with no user behind it still sends. A script or dashboard button run by a non-admin user is refused with
+  "Only Home Assistant administrators can send SMS."
 
 ### Upgrading from 0.9.x
 - `smartsms.send_sms` now **fails** when Mobile Message doesn't send the message (it used to log and carry on). Add `continue_on_error: true` to the step if the rest of an automation should run regardless.

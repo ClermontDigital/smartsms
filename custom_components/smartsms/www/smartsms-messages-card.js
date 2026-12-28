@@ -2,7 +2,7 @@
  * Buildless: plain JS custom element, served by the smartsms integration.
  * Admins only: the message history comes from the admin-only smartsms/* WebSocket API.
  */
-const SMS_VERSION = "1.1.0";
+const SMS_VERSION = "1.1.1";
 const MAX_LEN = 765; // smartsms.send_sms refuses longer messages
 
 // GSM 03.38: the basic set costs one unit, the extension set two; anything else (emoji, curly

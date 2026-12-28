@@ -20,5 +20,5 @@
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/ClermontDigital/smartsms/issues",
   "requirements": [],
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
