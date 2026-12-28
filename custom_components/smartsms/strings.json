@@ -73,5 +73,10 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "admin_only": {
+      "message": "Only Home Assistant administrators can send SMS."
+    }
   }
 }

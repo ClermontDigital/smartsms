@@ -51,6 +51,7 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     async def async_send_sms(call: ServiceCall) -> ServiceResponse:
         """Send an SMS via the Mobile Message API."""
+        await _async_require_admin(hass, call)
         entry = _loaded_entry(hass)
         to_number = call.data["to"].strip()
         message = call.data["message"]
@@ -105,6 +106,29 @@ def async_register_services(hass: HomeAssistant) -> None:
 def async_unregister_services(hass: HomeAssistant) -> None:
     """Remove the send action."""
     hass.services.async_remove(DOMAIN, SERVICE_SEND_SMS)
+
+
+async def _async_require_admin(hass: HomeAssistant, call: ServiceCall) -> None:
+    """Only administrators may send SMS (each one costs credits).
+
+    A call with no user in its context comes from an automation rather than a
+    person, so it is allowed through. Anything started by a signed-in non-admin
+    is refused, the same rule as the messages card and the history.
+    """
+    user_id = call.context.user_id
+    if user_id is None:
+        return
+    user = await hass.auth.async_get_user(user_id)
+    if user is None or not user.is_admin:
+        _LOGGER.warning(
+            "SmartSMS: refused send_sms for non-admin user %s",
+            getattr(user, "name", user_id),
+        )
+        raise ServiceValidationError(
+            "Only administrators can send SMS",
+            translation_domain=DOMAIN,
+            translation_key="admin_only",
+        )
 
 
 async def _user_name(hass: HomeAssistant, user_id: str | None) -> str | None:

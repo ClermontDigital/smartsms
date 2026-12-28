@@ -4,6 +4,7 @@ from __future__ import annotations
 import pytest
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import Context
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.setup import async_setup_component
@@ -105,6 +106,58 @@ async def test_send_without_response_still_works(hass, loaded, aioclient_mock):
     assert await hass.services.async_call(
         DOMAIN, "send_sms", {"to": "0400000001", "message": "hi"}, blocking=True
     ) is None
+
+
+async def test_admin_can_send(hass, loaded, aioclient_mock, hass_admin_user):
+    aioclient_mock.post(API, json=OK)
+    resp = await hass.services.async_call(
+        DOMAIN, "send_sms", {"to": "0400000001", "message": "hi"},
+        blocking=True, return_response=True, context=Context(user_id=hass_admin_user.id),
+    )
+    assert resp["message_id"] == "abc-123"
+    assert len(aioclient_mock.mock_calls) == 1
+
+
+async def test_non_admin_cannot_send(hass, loaded, aioclient_mock, hass_read_only_user, hass_ws_client):
+    aioclient_mock.post(API, json=OK)
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN, "send_sms", {"to": "0400000001", "message": "hi"},
+            blocking=True, context=Context(user_id=hass_read_only_user.id),
+        )
+    assert err.value.translation_domain == DOMAIN and err.value.translation_key == "admin_only"
+    # nothing went to Mobile Message, and nothing was logged as sent
+    assert aioclient_mock.mock_calls == []
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "smartsms/history"})
+    assert (await client.receive_json())["result"]["messages"] == []
+
+
+async def test_unknown_user_cannot_send(hass, loaded, aioclient_mock):
+    aioclient_mock.post(API, json=OK)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "send_sms", {"to": "0400000001", "message": "hi"},
+            blocking=True, context=Context(user_id="not-a-user"),
+        )
+    assert aioclient_mock.mock_calls == []
+
+
+async def test_automation_can_send(hass, loaded, aioclient_mock):
+    """No user in the context (automations, scripts run by HA itself)."""
+    aioclient_mock.post(API, json=OK)
+    await hass.services.async_call(
+        DOMAIN, "send_sms", {"to": "0400000001", "message": "hi"},
+        blocking=True, context=Context(),
+    )
+    assert len(aioclient_mock.mock_calls) == 1
+
+
+async def test_admin_only_message_is_translated(hass, loaded):
+    from homeassistant.helpers.translation import async_get_translations
+
+    strings = await async_get_translations(hass, "en", "exceptions", [DOMAIN])
+    assert strings[f"component.{DOMAIN}.exceptions.admin_only.message"].startswith("Only Home Assistant admin")
 
 
 async def test_options_sender_wins_over_setup_sender(hass, loaded, aioclient_mock):
